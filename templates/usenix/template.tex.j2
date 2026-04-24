@@ -1,0 +1,37 @@
+\documentclass[letterpaper,twocolumn,10pt]{article}
+\usepackage{usenix-2020-09}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+
+{% if macro_file %}
+\input{ {{macro_file}} }
+{% endif %}
+
+\begin{document}
+
+\date{}
+
+\title{\Large \bf {{title}} }
+
+\author{
+{\rm {{author_name}} }\\
+{{author_affiliation}}
+}
+
+\maketitle
+
+\begin{abstract}
+{{abstract}}
+\end{abstract}
+
+{{body}}
+
+\bibliographystyle{plain}
+\bibliography{ {{bibfile}} }
+
+\end{document}

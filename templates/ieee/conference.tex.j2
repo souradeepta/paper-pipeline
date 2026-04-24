@@ -1,0 +1,35 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{microtype}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}[theorem]
+\newtheorem{definition}{Definition}
+
+{% if macro_file %}
+\input{ {{macro_file}} }
+{% endif %}
+
+\begin{document}
+
+\title{ {{title}} }
+
+\author{
+\IEEEauthorblockN{ {{author_name}} }
+\IEEEauthorblockA{\textit{ {{author_affiliation}} } \\
+{{author_email}} }
+}
+
+\maketitle
+
+{{body}}
+
+\bibliographystyle{IEEEtran}
+\bibliography{ {{bibfile}} }
+
+\end{document}

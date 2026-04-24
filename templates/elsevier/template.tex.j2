@@ -1,0 +1,37 @@
+\documentclass[review,12pt]{elsarticle}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+
+{% if macro_file %}
+\input{ {{macro_file}} }
+{% endif %}
+
+\begin{document}
+
+\begin{frontmatter}
+\title{ {{title}} }
+\author{ {{author_name}} }
+\ead{ {{author_email}} }
+\address{ {{author_affiliation}} }
+
+\begin{abstract}
+{{abstract}}
+\end{abstract}
+
+\begin{keyword}
+{{keywords_str}}
+\end{keyword}
+\end{frontmatter}
+
+{{body}}
+
+\bibliographystyle{elsarticle-num}
+\bibliography{ {{bibfile}} }
+
+\end{document}

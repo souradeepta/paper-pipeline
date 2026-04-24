@@ -1,0 +1,34 @@
+\documentclass[sigconf,anonymous={% if blind %}true{% else %}false{% endif %}]{acmart}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+
+{% if macro_file %}
+\input{ {{macro_file}} }
+{% endif %}
+
+\begin{document}
+
+\title{ {{title}} }
+
+\author{ {{author_name}} }
+\affiliation{\institution{ {{author_affiliation}} }}
+\email{ {{author_email}} }
+
+\begin{abstract}
+{{abstract}}
+\end{abstract}
+
+\keywords{ {{keywords_str}} }
+
+\maketitle
+
+{{body}}
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{ {{bibfile}} }
+
+\end{document}

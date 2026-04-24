@@ -1,0 +1,29 @@
+\documentclass{llncs}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+{% if macro_file %}
+\input{ {{macro_file}} }
+{% endif %}
+
+\begin{document}
+
+\title{ {{title}} }
+
+\author{ {{author_name}} }
+\institute{ {{author_affiliation}} \\ \email{ {{author_email}} }}
+
+\maketitle
+
+\begin{abstract}
+{{abstract}}
+\end{abstract}
+
+{{body}}
+
+\bibliographystyle{splncs04}
+\bibliography{ {{bibfile}} }
+
+\end{document}
