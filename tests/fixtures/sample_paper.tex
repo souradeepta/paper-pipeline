@@ -1,0 +1,70 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\begin{document}
+\title{Sample Security Paper for Pipeline Testing}
+\author{\IEEEauthorblockN{Souradeepta Biswas}
+\IEEEauthorblockA{American Express\\sdb.svnit@gmail.com}}
+\maketitle
+\begin{abstract}
+Enterprise security systems face a critical challenge in prioritizing alerts under
+compliance constraints. Existing approaches rely solely on severity scores and fail
+to account for regulatory urgency. We propose a compliance-weighted approach that
+reduces the miss rate for compliance-critical alerts from ninety percent to near
+zero. Experiments on a synthetic corpus of one hundred thousand alerts confirm
+the approach with Wilcoxon signed-rank p less than 0.0001. We compare against a
+CVSS-only baseline and demonstrate a statistically significant improvement.
+The dataset and code are released as open-source artifacts for reproducibility.
+\end{abstract}
+\section{Introduction}
+Security operations centers struggle with alert fatigue. We address this gap
+by introducing a compliance-aware prioritization method.
+\section{Background}
+Prior work on SIEM systems uses CVSS scores. The CICIDS-2017 dataset provides
+a standard benchmark for intrusion detection research.
+\section{Methodology}
+Our approach computes a weighted score combining CVSS severity and compliance urgency.
+Let $\alpha$ denote the CVSS weight and $\beta = 1 - \alpha$ the compliance weight.
+\begin{theorem}
+Under CVSS-only ranking, compliance priority inversions occur whenever Spearman
+correlation between CVSS and compliance urgency is less than one.
+\end{theorem}
+\begin{proof}
+By definition of Spearman correlation, imperfect correlation implies rank disagreements.
+\end{proof}
+\begin{proposition}
+For $\alpha \leq 0.4$, the compliance miss rate is zero.
+\end{proposition}
+\section{Evaluation}
+We evaluate on the CICIDS-2017 dataset with synthetic compliance metadata.
+The baseline CVSS-only system achieves a miss rate of 94.5\%.
+Our method achieves 0.0\% miss rate at $\alpha = 0.4$.
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig2.pdf}
+\caption{Priority inversion scatter plot.}
+\label{fig:inversion}
+\end{figure}
+\begin{table}[t]
+\caption{Miss Rate Comparison}
+\begin{tabular}{lcc}
+\toprule
+Method & Miss Rate & Workload \\
+\midrule
+CVSS-only & 94.5\% & 1.00x \\
+CWO ($\alpha=0.4$) & 0.0\% & 1.02x \\
+\bottomrule
+\end{tabular}
+\end{table}
+\section{Related Work}
+Prior SIEM prioritization work includes Hassan et al.~\cite{hassan2019},
+Catillo et al.~\cite{catillo2022}, and Vielberth et al.~\cite{vielberth2020}.
+Alert fatigue is studied in Julisch~\cite{julisch2003} and Axelsson~\cite{axelsson2000}.
+\section{Conclusion}
+We demonstrated that compliance-weighted prioritization eliminates compliance miss rate.
+\bibliographystyle{IEEEtran}
+\bibliography{sample_paper}
+\end{document}
