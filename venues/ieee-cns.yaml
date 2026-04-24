@@ -1,0 +1,37 @@
+id: ieee-cns
+name: IEEE Conference on Communications and Network Security
+family: ieee
+mode: conference
+template: ieee/conference.tex.j2
+page_limit: 9
+columns: 2
+blind: false
+acceptance_rate: 0.25
+submission_system: EDAS
+keywords:
+  - network security
+  - communications security
+  - zero trust
+  - certificate management
+  - SIEM
+criteria:
+  required_sections:
+    - introduction
+    - methodology
+    - evaluation
+    - related_work
+    - conclusion
+  min_references: 15
+  min_figures: 2
+  needs_baseline_comparison: true
+  needs_dataset_description: false
+  needs_statistical_test: false
+  needs_reproducibility_statement: false
+  page_limit_blocker: true
+  missing_eval_blocker: true
+scoring_weights:
+  novelty: 0.25
+  rigor: 0.30
+  presentation: 0.20
+  venue_fit: 0.15
+  compliance: 0.10

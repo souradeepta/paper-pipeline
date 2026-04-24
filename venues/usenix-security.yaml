@@ -1,0 +1,38 @@
+id: usenix-security
+name: USENIX Security Symposium
+family: usenix
+mode: conference
+template: usenix/template.tex.j2
+page_limit: 18
+columns: 2
+blind: true
+acceptance_rate: 0.18
+submission_system: HotCRP
+keywords:
+  - systems security
+  - network security
+  - privacy
+  - PKI
+  - certificate management
+criteria:
+  required_sections:
+    - introduction
+    - background
+    - methodology
+    - evaluation
+    - related_work
+    - conclusion
+  min_references: 20
+  min_figures: 3
+  needs_baseline_comparison: true
+  needs_dataset_description: true
+  needs_statistical_test: false
+  needs_reproducibility_statement: true
+  page_limit_blocker: true
+  missing_eval_blocker: true
+scoring_weights:
+  novelty: 0.30
+  rigor: 0.30
+  presentation: 0.20
+  venue_fit: 0.15
+  compliance: 0.05

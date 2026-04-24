@@ -1,0 +1,40 @@
+id: ieee-sp
+name: IEEE Symposium on Security and Privacy
+family: ieee
+mode: conference
+template: ieee/conference.tex.j2
+page_limit: 13
+columns: 2
+blind: true
+acceptance_rate: 0.15
+submission_system: HotCRP
+keywords:
+  - security
+  - privacy
+  - attacks
+  - defenses
+  - cryptography
+  - network security
+  - adversarial ML
+criteria:
+  required_sections:
+    - introduction
+    - background
+    - methodology
+    - evaluation
+    - related_work
+    - conclusion
+  min_references: 20
+  min_figures: 3
+  needs_baseline_comparison: true
+  needs_dataset_description: false
+  needs_statistical_test: false
+  needs_reproducibility_statement: true
+  page_limit_blocker: true
+  missing_eval_blocker: true
+scoring_weights:
+  novelty: 0.30
+  rigor: 0.30
+  presentation: 0.20
+  venue_fit: 0.15
+  compliance: 0.05

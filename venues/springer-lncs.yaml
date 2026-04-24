@@ -1,0 +1,38 @@
+id: springer-lncs
+name: Springer Lecture Notes in Computer Science (FC/ESORICS/PKC)
+family: springer
+mode: conference
+template: springer/template.tex.j2
+page_limit: 20
+columns: 1
+blind: true
+acceptance_rate: 0.25
+submission_system: EasyChair
+keywords:
+  - cryptography
+  - financial cryptography
+  - PKI
+  - post-quantum
+  - security protocols
+criteria:
+  required_sections:
+    - introduction
+    - background
+    - methodology
+    - evaluation
+    - related_work
+    - conclusion
+  min_references: 20
+  min_figures: 2
+  needs_baseline_comparison: false
+  needs_dataset_description: false
+  needs_statistical_test: false
+  needs_reproducibility_statement: false
+  page_limit_blocker: true
+  missing_eval_blocker: false
+scoring_weights:
+  novelty: 0.35
+  rigor: 0.25
+  presentation: 0.20
+  venue_fit: 0.15
+  compliance: 0.05

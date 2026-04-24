@@ -1,0 +1,39 @@
+id: ieee-tdsc
+name: IEEE Transactions on Dependable and Secure Computing
+family: ieee
+mode: journal
+template: ieee/journal.tex.j2
+page_limit: 14
+columns: 2
+blind: false
+acceptance_rate: 0.18
+submission_system: ScholarOne
+keywords:
+  - dependable computing
+  - secure systems
+  - intrusion detection
+  - compliance
+  - cryptography
+  - network security
+criteria:
+  required_sections:
+    - introduction
+    - background
+    - methodology
+    - evaluation
+    - related_work
+    - conclusion
+  min_references: 25
+  min_figures: 3
+  needs_baseline_comparison: true
+  needs_dataset_description: true
+  needs_statistical_test: false
+  needs_reproducibility_statement: false
+  page_limit_blocker: true
+  missing_eval_blocker: true
+scoring_weights:
+  novelty: 0.25
+  rigor: 0.30
+  presentation: 0.20
+  venue_fit: 0.15
+  compliance: 0.10
