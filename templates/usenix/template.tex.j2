@@ -18,10 +18,14 @@
 
 \title{\Large \bf {{title}} }
 
+{% if blind %}
+\author{}
+{% else %}
 \author{
 {\rm {{author_name}} }\\
 {{author_affiliation}}
 }
+{% endif %}
 
 \maketitle
 

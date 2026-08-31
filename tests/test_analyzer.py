@@ -39,3 +39,12 @@ def test_analyze_detects_abstract_length_warn():
     severities = {f.rule: f.severity for f in report.findings}
     assert "abstract_length" in severities
     assert severities["abstract_length"] == "warn"
+
+
+def test_analyze_canonicalizes_human_section_headings():
+    features = extract(FIXTURE)
+    venue = load_venue("ieee-tdsc", VENUES_DIR)
+    report = analyze(features, venue, deep=False)
+
+    section_finding = next(f for f in report.findings if f.rule == "section_structure")
+    assert section_finding.severity == "pass"

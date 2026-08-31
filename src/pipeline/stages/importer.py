@@ -4,6 +4,7 @@ from datetime import date
 from pathlib import Path
 from pipeline.stages.portfolio import load_portfolio, save_portfolio
 from pipeline.models.paper import Paper, PaperStatus
+from pipeline.stages.extractor import find_main_tex
 
 
 def import_paper(src_path: Path, paper_id: str, papers_dir: Path) -> Path:
@@ -41,7 +42,11 @@ def import_paper(src_path: Path, paper_id: str, papers_dir: Path) -> Path:
 
 
 def _guess_title(source_dir: Path) -> str:
-    for tex in source_dir.rglob("*.tex"):
+    try:
+        tex = find_main_tex(source_dir)
+    except FileNotFoundError:
+        tex = None
+    if tex:
         text = tex.read_text(errors="replace")
         m = re.search(r"\\title\{(.+?)\}", text, re.DOTALL)
         if m:

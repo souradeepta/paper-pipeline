@@ -102,6 +102,9 @@ pip install -e .
 pytest tests/ -v
 ```
 
+More detail is available in the [user guide](docs/user_guide.md),
+[developer guide](docs/developer_guide.md), and [improvement plan](docs/improvement_plan.md).
+
 ## NIW Paper → Venue Mapping
 
 | Paper | Primary | Secondary | Score target |

@@ -16,9 +16,13 @@
 
 \begin{frontmatter}
 \title{ {{title}} }
+{% if blind %}
+% Author metadata omitted for double-blind review.
+{% else %}
 \author{ {{author_name}} }
 \ead{ {{author_email}} }
 \address{ {{author_affiliation}} }
+{% endif %}
 
 \begin{abstract}
 {{abstract}}

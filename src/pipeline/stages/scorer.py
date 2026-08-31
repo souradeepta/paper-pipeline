@@ -1,5 +1,6 @@
 from pipeline.models.venue import Venue
 from pipeline.models.review import ScoreReport, DimensionScore
+from pipeline.stages.section_matching import canonical_sections
 
 CONTRIBUTION_KEYWORDS = [
     "we propose", "we present", "we introduce", "we demonstrate",
@@ -15,7 +16,8 @@ def score(features: dict, venue: Venue) -> ScoreReport:
     formal_count = (features["theorems"] + features["lemmas"] +
                     features["propositions"] + features["corollaries"])
     keyword_hits = sum(1 for k in CONTRIBUTION_KEYWORDS if k in features.get("title", "").lower())
-    has_related = any("related" in s.lower() for s in features.get("sections", []))
+    found_sections = canonical_sections(features.get("sections", []))
+    has_related = "related_work" in found_sections
     novelty = min(100, formal_count * 20 + keyword_hits * 10 + (30 if has_related else 0) + 20)
 
     # --- rigor (0-100) ---
@@ -30,9 +32,8 @@ def score(features: dict, venue: Venue) -> ScoreReport:
     rigor += int(fig_ratio * 25)
 
     # --- presentation (0-100) ---
-    required = set(s.lower() for s in venue.criteria.required_sections)
-    found = set(s.lower() for s in features.get("sections", []))
-    section_ratio = len(required & found) / max(1, len(required))
+    required = canonical_sections(venue.criteria.required_sections)
+    section_ratio = len(required & found_sections) / max(1, len(required))
     abstract_ok = 80 <= features.get("abstract_words", 0) <= 200
     ref_ratio = min(1.0, features.get("references", 0) / max(1, venue.criteria.min_references))
     presentation = int(section_ratio * 50 + (20 if abstract_ok else 5) + ref_ratio * 30)
@@ -62,8 +63,7 @@ def score(features: dict, venue: Venue) -> ScoreReport:
         venue_fit = min(100, int(kw_overlap / max(1, len(venue.keywords)) * 60) + (40 if page_ok else 0))
 
     # check missing eval blocker
-    sections_lower = [s.lower() for s in features.get("sections", [])]
-    has_eval = any("eval" in s or "experiment" in s or "result" in s for s in sections_lower)
+    has_eval = "evaluation" in found_sections
     if not has_eval and venue.criteria.missing_eval_blocker:
         blockers.append("Missing evaluation/experiments section — required by this venue")
         rigor = 0
@@ -76,6 +76,13 @@ def score(features: dict, venue: Venue) -> ScoreReport:
         warnings.append("Venue requires blind submission — remove author info")
     else:
         compliance += 20
+    if venue.criteria.needs_reproducibility_statement:
+        if features.get("has_reproducibility_statement"):
+            compliance += 10
+        else:
+            compliance -= 20
+            warnings.append("Venue requires a reproducibility statement or artifact release")
+    compliance = max(0, min(100, compliance))
 
     # --- weighted total ---
     w = venue.scoring_weights

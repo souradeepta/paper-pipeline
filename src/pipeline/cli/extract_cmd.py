@@ -1,20 +1,22 @@
 import json
 import click
 from pathlib import Path
-from pipeline.stages.extractor import extract
+from pipeline.stages.extractor import extract, find_main_tex
 
 PAPERS_DIR = Path(__file__).parent.parent.parent.parent / "papers"
 
 
 @click.command()
 @click.argument("paper_id")
-def extract_cmd(paper_id: str):
+@click.option("--main", "main_tex", default=None, help="Source-relative path to the main TeX file")
+def extract_cmd(paper_id: str, main_tex: str | None):
     """Extract features from PAPER_ID's imported source."""
     source_dir = PAPERS_DIR / paper_id / "source"
-    tex_files = list(source_dir.glob("paper/*.tex")) + list(source_dir.glob("*.tex"))
-    if not tex_files:
-        raise click.ClickException(f"No .tex file found in {source_dir}")
-    result = extract(tex_files[0])
+    try:
+        tex_path = find_main_tex(source_dir, main_tex)
+    except (FileNotFoundError, ValueError) as exc:
+        raise click.ClickException(str(exc)) from exc
+    result = extract(tex_path)
     artifact = PAPERS_DIR / paper_id / "artifacts"
     artifact.mkdir(parents=True, exist_ok=True)
     out = artifact / "extract.json"

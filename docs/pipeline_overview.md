@@ -8,7 +8,8 @@ pipeline extract <id>         papers/<id>/artifacts/extract.json
 pipeline analyze <id>         papers/<id>/artifacts/analyze.json
 pipeline score <id> --venue   papers/<id>/artifacts/score-<venue>.json
 pipeline review <id> --venue  papers/<id>/artifacts/review-<venue>.md
-pipeline format <id> --to     papers/<id>/formatted/<family>/
+pipeline format <id> --to <format-key>     papers/<id>/formatted/<format-key>/
+pipeline format <id> --venue <venue-id>    # resolves family/mode automatically
 pipeline package <id> --venue papers/<id>/submissions/<venue>-DATE.zip
 ```
 

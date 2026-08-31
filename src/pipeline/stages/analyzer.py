@@ -1,13 +1,14 @@
 from pipeline.models.venue import Venue
 from pipeline.models.review import AnalysisReport, Finding
+from pipeline.stages.section_matching import canonical_sections
 
 
 def analyze(features: dict, venue: Venue, deep: bool = False) -> AnalysisReport:
     findings = []
 
     # Section structure
-    required = set(s.lower() for s in venue.criteria.required_sections)
-    found = set(s.lower() for s in features.get("sections", []))
+    required = canonical_sections(venue.criteria.required_sections)
+    found = canonical_sections(features.get("sections", []))
     missing = required - found
     if missing:
         findings.append(Finding("fail", "section_structure",
@@ -73,6 +74,16 @@ def analyze(features: dict, venue: Venue, deep: bool = False) -> AnalysisReport:
         else:
             findings.append(Finding("warn", "statistical_test",
                 "This venue expects statistical testing — none detected"))
+
+    # Reproducibility is a venue-specific requirement, separate from merely
+    # having a results macro file.
+    if venue.criteria.needs_reproducibility_statement:
+        if features.get("has_reproducibility_statement"):
+            findings.append(Finding("pass", "reproducibility",
+                "Reproducibility statement or artifact release detected"))
+        else:
+            findings.append(Finding("warn", "reproducibility",
+                "This venue expects a reproducibility statement or artifact release"))
 
     # Formal results
     formal = (features.get("theorems", 0) + features.get("lemmas", 0) +

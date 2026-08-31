@@ -14,9 +14,13 @@
 
 \title{ {{title}} }
 
+{% if blind %}
+% Author metadata omitted for double-blind review.
+{% else %}
 \author{ {{author_name}} }
 \affiliation{\institution{ {{author_affiliation}} }}
 \email{ {{author_email}} }
+{% endif %}
 
 \begin{abstract}
 {{abstract}}

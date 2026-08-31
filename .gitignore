@@ -7,3 +7,5 @@ build/
 .pytest_cache/
 papers/paper*/
 !papers/portfolio.yaml
+tests/fixtures/formatted_test/
+tests/fixtures/formatted_test_acm/

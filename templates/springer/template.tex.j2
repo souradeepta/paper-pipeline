@@ -12,8 +12,12 @@
 
 \title{ {{title}} }
 
+{% if blind %}
+\author{Anonymous Authors}
+{% else %}
 \author{ {{author_name}} }
 \institute{ {{author_affiliation}} \\ \email{ {{author_email}} }}
+{% endif %}
 
 \maketitle
 

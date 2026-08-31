@@ -1,6 +1,7 @@
 import re
 from pathlib import Path
 from jinja2 import Environment, FileSystemLoader
+from pipeline.models.venue import Venue
 
 FAMILY_TEMPLATE_MAP = {
     "ieee-conference": "ieee/conference.tex.j2",
@@ -47,16 +48,58 @@ FAMILY_CHECKLISTS = {
 }
 
 
-def apply_format(tex_path: Path, family: str, templates_dir: Path, out_dir: Path) -> Path:
+def format_key(family: str, mode: str | None = None) -> str:
+    """Return the template/output key for a family and optional venue mode."""
+    if isinstance(family, Venue):
+        return venue_format_key(family)
+    if family == "ieee":
+        if mode not in {"conference", "journal"}:
+            raise ValueError("IEEE formatting requires mode 'conference' or 'journal'")
+        return f"ieee-{mode}"
+    return family
+
+
+def venue_format_key(venue: Venue) -> str:
+    return format_key(venue.family, venue.mode)
+
+
+def resolve_format_key(venue_or_family: Venue | str, mode: str | None = None) -> str:
+    """Resolve either a Venue object or family/mode pair to a format key."""
+    if isinstance(venue_or_family, Venue):
+        return venue_format_key(venue_or_family)
+    return format_key(venue_or_family, mode)
+
+
+def apply_format(
+    tex_path: Path,
+    family: str | None = None,
+    templates_dir: Path | None = None,
+    out_dir: Path | None = None,
+    *,
+    venue: Venue | None = None,
+    blind: bool | None = None,
+) -> Path:
+    if isinstance(family, Venue) and venue is None:
+        venue, family = family, None
+    if venue is not None:
+        family = venue_format_key(venue)
+        if blind is None:
+            blind = venue.blind
+    if family is None or templates_dir is None or out_dir is None:
+        raise TypeError("family, templates_dir, and out_dir are required")
+    # Keep existing callers working with explicit template keys while also
+    # accepting a bare non-IEEE family.
+    if family == "ieee":
+        raise ValueError("IEEE formatting requires mode, or pass a Venue")
     if family not in FAMILY_TEMPLATE_MAP:
         raise ValueError(
             f"Unknown format family: {family}. Choose from: {list(FAMILY_TEMPLATE_MAP)}"
         )
 
     text = tex_path.read_text(encoding="utf-8", errors="replace")
-    context = _build_context(text, tex_path)
+    context = _build_context(text, tex_path, blind=bool(blind))
 
-    env = Environment(loader=FileSystemLoader(str(templates_dir)))
+    env = Environment(loader=FileSystemLoader(str(templates_dir)), autoescape=False)
     template = env.get_template(FAMILY_TEMPLATE_MAP[family])
     rendered = template.render(**context)
 
@@ -71,19 +114,38 @@ def apply_format(tex_path: Path, family: str, templates_dir: Path, out_dir: Path
 
 
 def _extract_body(text: str) -> str:
-    m = re.search(
-        r"\\maketitle(.+?)(?:\\bibliographystyle|\\bibliography|\\end\{document\})",
-        text, re.DOTALL
+    abstract_end = re.search(r"\\end\{abstract\}", text)
+    if abstract_end:
+        body = text[abstract_end.end():]
+        # Elsevier wraps title/abstract in frontmatter; it must not leak into
+        # the body of a target template.
+        body = re.sub(r"^\s*\\end\{frontmatter\}", "", body, count=1)
+    else:
+        title_end = re.search(r"\\maketitle", text)
+        body = text[title_end.end():] if title_end else text
+    body = re.split(r"\\bibliographystyle|\\bibliography|\\addbibresource|\\end\{document\}", body, maxsplit=1)[0]
+    # A source may contain a bibliography command before a final document
+    # section; discard only the command itself and everything after it.
+    # The rendered document is rooted at the package directory.  Relative
+    # references that climbed out of a nested source ``paper/`` directory
+    # must be rooted again so copied results/figures remain reachable.
+    body = re.sub(
+        r"(\\(?:includegraphics|input|include)\s*(?:\[[^]]*\])?\{)\.\./+",
+        r"\1",
+        body,
     )
-    if m:
-        return m.group(1).strip()
-    m = re.search(r"\\begin\{document\}(.+?)\\end\{document\}", text, re.DOTALL)
-    return m.group(1).strip() if m else ""
+    return body.strip()
 
 
 def _extract_abstract(text: str) -> str:
-    m = re.search(r"\\begin\{abstract\}(.+?)\\end\{abstract\}", text, re.DOTALL)
-    return m.group(1).strip() if m else ""
+    m = re.search(r"\\begin\{abstract\}(.*?)\\end\{abstract\}", text, re.DOTALL)
+    if not m:
+        return ""
+    value = re.sub(r"(?m)%.*$", " ", m.group(1))
+    value = re.sub(r"\\[a-zA-Z@]+\*?(?:\s*\[[^]]*\])?\{([^{}]*)\}", r"\1", value)
+    value = re.sub(r"\\[a-zA-Z@]+\*?", " ", value)
+    value = value.replace("{", " ").replace("}", " ")
+    return re.sub(r"\s+", " ", value).strip()
 
 
 def _extract_title(text: str) -> str:
@@ -93,21 +155,26 @@ def _extract_title(text: str) -> str:
 
 def _extract_bibfile(text: str, tex_path: Path) -> str:
     m = re.search(r"\\bibliography\{([^}]+)\}", text)
-    return m.group(1) if m else tex_path.stem
+    if m:
+        return ",".join(part.strip() for part in m.group(1).split(",") if part.strip())
+    m = re.search(r"\\addbibresource(?:\[[^]]*\])?\{([^}]+)\}", text)
+    return m.group(1).strip() if m else tex_path.stem
 
 
-def _build_context(text: str, tex_path: Path) -> dict:
+def _build_context(text: str, tex_path: Path, blind: bool = False) -> dict:
     return {
         "title": _extract_title(text),
         "abstract": _extract_abstract(text),
         "body": _extract_body(text),
-        "author_name": "Souradeepta Biswas",
-        "author_email": "sdb.svnit@gmail.com",
-        "author_affiliation": "American Express",
+        "author_name": "" if blind else "Souradeepta Biswas",
+        "author_email": "" if blind else "sdb.svnit@gmail.com",
+        "author_affiliation": "" if blind else "American Express",
         "shorttitle": _extract_title(text)[:40],
         "bibfile": _extract_bibfile(text, tex_path),
-        "macro_file": "../results/results.tex" if "\\input{../results" in text else None,
-        "blind": False,
+        # Formatted output and packages have a common root, so this path is
+        # valid both when compiling a package and when compiling formatted/.
+        "macro_file": "results/results.tex" if re.search(r"\\(?:input|include)\s*\{[^}]*results[^}]*\}", text) else None,
+        "blind": blind,
         "keywords_str": "network security, PKI, compliance, cryptography",
     }
 

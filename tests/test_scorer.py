@@ -48,3 +48,21 @@ def test_score_missing_eval_section_blocker():
     features["sections"] = ["Introduction", "Background", "Conclusion"]
     report = score(features, venue)
     assert len(report.blockers) > 0
+
+
+def test_score_canonicalizes_human_section_headings():
+    features, venue = _get_extract_and_venue()
+    features = dict(features)
+    features["sections"] = [
+        "Introduction",
+        "Background",
+        "Methodology",
+        "Evaluation",
+        "Related Work",
+        "Conclusion",
+    ]
+
+    report = score(features, venue)
+
+    assert report.dimensions.presentation >= 70
+    assert not any("Missing evaluation" in blocker for blocker in report.blockers)

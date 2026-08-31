@@ -7,7 +7,7 @@ test:
 	pytest tests/ -v --tb=short
 
 lint:
-	python -m py_compile src/pipeline/**/*.py
+	python3 -m compileall -q src tests
 
 status:
-	pipeline status
+	python3 -m pipeline status

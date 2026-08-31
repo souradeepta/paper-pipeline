@@ -19,13 +19,21 @@
 
 \title{ {{title}} }
 
+{% if blind %}
+\author{Anonymous Authors}
+{% else %}
 \author{
 \IEEEauthorblockN{ {{author_name}} }
 \IEEEauthorblockA{\textit{ {{author_affiliation}} } \\
 {{author_email}} }
 }
+{% endif %}
 
 \maketitle
+
+\begin{abstract}
+{{abstract}}
+\end{abstract}
 
 {{body}}
 

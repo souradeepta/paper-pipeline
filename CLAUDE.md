@@ -95,3 +95,14 @@ Check availability: `ollama list`
 - Theorems inside custom environments (not `\begin{theorem}`): not counted
 - Page estimate is a heuristic — actual PDF page count may differ ±20%
 - `.bib` reference counting: counts entries, not actual citations in text
+
+## Current Improvement Notes
+
+- TeX extraction follows nested `\\input` and `\\include` files with cycle protection.
+- `extract.json` records resolved TeX dependencies.
+- Section matching canonicalizes common variants such as `Related Work` and
+  `related_work` for analyzer/scorer comparisons.
+- Explicit `--main` values must be source-relative and remain under
+  `papers/<id>/source/`.
+- See `docs/improvement_plan.md` for remaining packaging, anonymity, and
+  installability work.
